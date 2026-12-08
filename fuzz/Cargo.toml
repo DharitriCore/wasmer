@@ -1,66 +1,33 @@
+
 [package]
-name = "wasmer-bin-fuzz"
-version = "0.0.0"
-authors = ["Automatically generated"]
+name = "wasmer-fuzz"
+version = "0.0.1"
+authors = ["Dharitri <contact@dharitri.org>"]
 publish = false
-edition.workspace = true
 
 [package.metadata]
 cargo-fuzz = true
 
 [dependencies]
-anyhow.workspace = true
-wasm-smith.workspace = true
-libfuzzer-sys.workspace = true
-wasmer = { path = "../lib/api" }
-wasmer-compiler-cranelift = { path = "../lib/compiler-cranelift", optional = true }
-wasmer-compiler-llvm = { path = "../lib/compiler-llvm", optional = true }
-wasmer-compiler-singlepass = { path = "../lib/compiler-singlepass", optional = true }
-wasmer-compiler = { path = "../lib/compiler" }
-wasmer-middlewares = { path = "../lib/middlewares" }
-wasmprinter.workspace = true
+wasmer-runtime = { path = "../lib/runtime" }
+wasmer-runtime-core = { path = "../lib/runtime-core" }
+wasmer = { path = "../" }
+wasmer-llvm-backend = { path = "../lib/llvm-backend" }
+wasmer-singlepass-backend = { path = "../lib/singlepass-backend" }
+libfuzzer-sys = { git = "https://github.com/rust-fuzz/libfuzzer-sys.git" }
 
-[features]
-sanitizer = ["wasmer/sanitizer"]
-cranelift = ["wasmer-compiler-cranelift"]
-llvm = ["wasmer-compiler-llvm"]
-singlepass = ["wasmer-compiler-singlepass"]
-wasmer-artifact-load = ["wasmer-compiler/wasmer-artifact-load"]
-wasmer-artifact-create = ["wasmer-compiler/wasmer-artifact-create"]
-static-artifact-load = ["wasmer-compiler/static-artifact-load"]
-static-artifact-create = ["wasmer-compiler/static-artifact-create"]
+# Prevent this from interfering with workspaces
+[workspace]
+members = ["."]
 
 [[bin]]
-name = "equivalence"
-path = "fuzz_targets/equivalence.rs"
-test = false
+name = "simple_instantiate"
+path = "fuzz_targets/simple_instantiate.rs"
 
 [[bin]]
-name = "cranelift"
-path = "fuzz_targets/cranelift.rs"
-required-features = ["cranelift"]
-test = false
+name = "validate_wasm"
+path = "fuzz_targets/validate_wasm.rs"
 
 [[bin]]
-name = "llvm"
-path = "fuzz_targets/llvm.rs"
-required-features = ["llvm"]
-test = false
-
-[[bin]]
-name = "singlepass"
-path = "fuzz_targets/singlepass.rs"
-required-features = ["singlepass"]
-test = false
-
-[[bin]]
-name = "metering"
-path = "fuzz_targets/metering.rs"
-required-features = ["cranelift"]
-test = false
-
-[[bin]]
-name = "deterministic"
-path = "fuzz_targets/deterministic.rs"
-required-features = ["cranelift", "llvm", "singlepass"]
-test = false
+name = "compile_wasm"
+path = "fuzz_targets/compile_wasm.rs"
